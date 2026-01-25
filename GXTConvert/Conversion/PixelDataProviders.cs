@@ -8,92 +8,108 @@ namespace GXTConvert.Conversion
 {
     public static class PixelDataProviders
     {
-        public static readonly Dictionary<SceGxmTextureFormat, PixelFormat> PixelFormatMap = new Dictionary<SceGxmTextureFormat, PixelFormat>()
+        public static readonly Dictionary<SceGxmTextureFormat, PixelFormat> PixelFormatMap = new Dictionary<SceGxmTextureFormat, PixelFormat>();
+        public static readonly Dictionary<SceGxmTextureFormat, ProviderFunctionDelegate> ProviderFunctions = new Dictionary<SceGxmTextureFormat, ProviderFunctionDelegate>();
+
+        static PixelDataProviders()
         {
-            /* L8       */ { SceGxmTextureFormat.U8_1RRR, PixelFormat.Format32bppArgb },
-            /* A8       */ { SceGxmTextureFormat.U8_R000, PixelFormat.Format32bppArgb },
-            /* A8——111       */ { SceGxmTextureFormat.U8_R111, PixelFormat.Format32bppArgb },
-            /* LA88     */ { SceGxmTextureFormat.U8U8_RGGG, PixelFormat.Format32bppArgb },
-            /* RG88     */ { SceGxmTextureFormat.U8U8_00GR, PixelFormat.Format32bppArgb },
-            /* ARGB1555 */ { SceGxmTextureFormat.U1U5U5U5_ARGB, PixelFormat.Format16bppArgb1555 },
-            /* ARGB4444 */ { SceGxmTextureFormat.U4U4U4U4_ARGB, PixelFormat.Format32bppArgb },
-            /* RGB565   */ { SceGxmTextureFormat.U5U6U5_RGB, PixelFormat.Format16bppRgb565 },
-            // RGBA8888 */ { SceGxmTextureFormat.U8U8U8U8_ABGR, PixelFormat.Undefined },
-            /* ARGB8888 */ { SceGxmTextureFormat.U8U8U8U8_ARGB, PixelFormat.Format32bppArgb },
-            /* DXT1     */ { SceGxmTextureFormat.UBC1_ABGR, PixelFormat.Format32bppArgb },
-            /* DXT3     */ { SceGxmTextureFormat.UBC2_ABGR, PixelFormat.Format32bppArgb },
-            /* DXT5     */ { SceGxmTextureFormat.UBC3_ABGR, PixelFormat.Format32bppArgb },
-            /* PVRT2    */ { SceGxmTextureFormat.PVRT2BPP_ABGR, PixelFormat.Format32bppArgb },
-            /* PVRT2    */ { SceGxmTextureFormat.PVRT2BPP_1BGR, PixelFormat.Format32bppArgb },
-            /* PVRT4    */ { SceGxmTextureFormat.PVRT4BPP_ABGR, PixelFormat.Format32bppArgb },
-            /* PVRT4    */ { SceGxmTextureFormat.PVRT4BPP_1BGR, PixelFormat.Format32bppArgb },
-            /* PVRTII2  */ { SceGxmTextureFormat.PVRTII2BPP_ABGR, PixelFormat.Format32bppArgb },
-            /* PVRTII2  */ { SceGxmTextureFormat.PVRTII2BPP_1BGR, PixelFormat.Format32bppArgb },
-            /* PVRTII4  */ { SceGxmTextureFormat.PVRTII4BPP_ABGR, PixelFormat.Format32bppArgb },
-            /* PVRTII4  */ { SceGxmTextureFormat.PVRTII4BPP_1BGR, PixelFormat.Format32bppArgb },
-            /* RGB888   */ { SceGxmTextureFormat.U8U8U8_RGB, PixelFormat.Format24bppRgb },
-            /* RGB888X  */ { SceGxmTextureFormat.U8U8U8X8_RGB1, PixelFormat.Format32bppRgb },
-            /* P4       */ { SceGxmTextureFormat.P4_ABGR, PixelFormat.Format4bppIndexed },
-            /*          */ { SceGxmTextureFormat.P4_ARGB, PixelFormat.Format4bppIndexed },
-            /*          */ { SceGxmTextureFormat.P4_RGBA, PixelFormat.Format4bppIndexed },
-            /*          */ { SceGxmTextureFormat.P4_BGRA, PixelFormat.Format4bppIndexed },
-            /*          */ { SceGxmTextureFormat.P4_1BGR, PixelFormat.Format4bppIndexed },
-            /*          */ { SceGxmTextureFormat.P4_1RGB, PixelFormat.Format4bppIndexed },
-            /*          */ { SceGxmTextureFormat.P4_RGB1, PixelFormat.Format4bppIndexed },
-            /*          */ { SceGxmTextureFormat.P4_BGR1, PixelFormat.Format4bppIndexed },
-            /* P8       */ { SceGxmTextureFormat.P8_ABGR, PixelFormat.Format8bppIndexed },
-            /*          */ { SceGxmTextureFormat.P8_ARGB, PixelFormat.Format8bppIndexed },
-            /*          */ { SceGxmTextureFormat.P8_RGBA, PixelFormat.Format8bppIndexed },
-            /*          */ { SceGxmTextureFormat.P8_BGRA, PixelFormat.Format8bppIndexed },
-            /*          */ { SceGxmTextureFormat.P8_1BGR, PixelFormat.Format8bppIndexed },
-            /*          */ { SceGxmTextureFormat.P8_1RGB, PixelFormat.Format8bppIndexed },
-            /*          */ { SceGxmTextureFormat.P8_RGB1, PixelFormat.Format8bppIndexed },
-            /*          */ { SceGxmTextureFormat.P8_BGR1, PixelFormat.Format8bppIndexed },
-        };
+            InitializePixelFormatMap();
+            InitializeProviderFunctions();
+        }
+
+        private static void InitializePixelFormatMap()
+        {
+            PixelFormatMap[SceGxmTextureFormat.U8_1RRR] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.U8_R000] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.U8_R111] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.U8U8_RGGG] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.U8U8_00GR] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.U1U5U5U5_ARGB] = PixelFormat.Format16bppArgb1555;
+            PixelFormatMap[SceGxmTextureFormat.U4U4U4U4_ARGB] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.U5U6U5_RGB] = PixelFormat.Format16bppRgb565;
+            PixelFormatMap[SceGxmTextureFormat.U8U8U8U8_RGBA] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.U8U8U8U8_ABGR] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.U8U8U8U8_ARGB] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.U8U8U8U8_BGRA] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.A8B8G8R8] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.UBC1_ABGR] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.UBC2_ABGR] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.UBC3_ABGR] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.PVRT2BPP_ABGR] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.PVRT2BPP_1BGR] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.PVRT4BPP_ABGR] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.PVRT4BPP_1BGR] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.PVRTII2BPP_ABGR] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.PVRTII2BPP_1BGR] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.PVRTII4BPP_ABGR] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.PVRTII4BPP_1BGR] = PixelFormat.Format32bppArgb;
+            PixelFormatMap[SceGxmTextureFormat.U8U8U8_RGB] = PixelFormat.Format24bppRgb;
+            PixelFormatMap[SceGxmTextureFormat.U8U8U8X8_RGB1] = PixelFormat.Format32bppRgb;
+            PixelFormatMap[SceGxmTextureFormat.P4_ABGR] = PixelFormat.Format4bppIndexed;
+            PixelFormatMap[SceGxmTextureFormat.P4_ARGB] = PixelFormat.Format4bppIndexed;
+            PixelFormatMap[SceGxmTextureFormat.P4_RGBA] = PixelFormat.Format4bppIndexed;
+            PixelFormatMap[SceGxmTextureFormat.P4_BGRA] = PixelFormat.Format4bppIndexed;
+            PixelFormatMap[SceGxmTextureFormat.P4_1BGR] = PixelFormat.Format4bppIndexed;
+            PixelFormatMap[SceGxmTextureFormat.P4_1RGB] = PixelFormat.Format4bppIndexed;
+            PixelFormatMap[SceGxmTextureFormat.P4_RGB1] = PixelFormat.Format4bppIndexed;
+            PixelFormatMap[SceGxmTextureFormat.P4_BGR1] = PixelFormat.Format4bppIndexed;
+            PixelFormatMap[SceGxmTextureFormat.P8_ABGR] = PixelFormat.Format8bppIndexed;
+            PixelFormatMap[SceGxmTextureFormat.P8_ARGB] = PixelFormat.Format8bppIndexed;
+            PixelFormatMap[SceGxmTextureFormat.P8_RGBA] = PixelFormat.Format8bppIndexed;
+            PixelFormatMap[SceGxmTextureFormat.P8_BGRA] = PixelFormat.Format8bppIndexed;
+            PixelFormatMap[SceGxmTextureFormat.P8_1BGR] = PixelFormat.Format8bppIndexed;
+            PixelFormatMap[SceGxmTextureFormat.P8_1RGB] = PixelFormat.Format8bppIndexed;
+            PixelFormatMap[SceGxmTextureFormat.P8_RGB1] = PixelFormat.Format8bppIndexed;
+            PixelFormatMap[SceGxmTextureFormat.P8_BGR1] = PixelFormat.Format8bppIndexed;
+        }
+
+        private static void InitializeProviderFunctions()
+        {
+            ProviderFunctions[SceGxmTextureFormat.U8_1RRR] = PixelProviderU8_1RRR;
+            ProviderFunctions[SceGxmTextureFormat.U8_R000] = PixelProviderU8_R000;
+            ProviderFunctions[SceGxmTextureFormat.U8_R111] = PixelProviderU8_R111;
+            ProviderFunctions[SceGxmTextureFormat.U8U8_RGGG] = PixelProviderU8U8_RGGG;
+            ProviderFunctions[SceGxmTextureFormat.U8U8_00GR] = PixelProviderU8U8_00GR;
+            ProviderFunctions[SceGxmTextureFormat.U1U5U5U5_ARGB] = PixelProviderDirect;
+            ProviderFunctions[SceGxmTextureFormat.U4U4U4U4_ARGB] = PixelProviderU4U4U4U4_ARGB;
+            ProviderFunctions[SceGxmTextureFormat.U5U6U5_RGB] = PixelProviderDirect;
+            ProviderFunctions[SceGxmTextureFormat.U8U8U8U8_RGBA] = PixelProviderDirect;
+            ProviderFunctions[SceGxmTextureFormat.U8U8U8U8_ABGR] = PixelProviderDirect;
+            ProviderFunctions[SceGxmTextureFormat.U8U8U8U8_ARGB] = PixelProviderDirect;
+            ProviderFunctions[SceGxmTextureFormat.U8U8U8U8_BGRA] = PixelProviderDirect;
+            ProviderFunctions[SceGxmTextureFormat.A8B8G8R8] = PixelProviderDirect;
+            ProviderFunctions[SceGxmTextureFormat.UBC1_ABGR] = PixelProviderDXTx;
+            ProviderFunctions[SceGxmTextureFormat.UBC2_ABGR] = PixelProviderDXTx;
+            ProviderFunctions[SceGxmTextureFormat.UBC3_ABGR] = PixelProviderDXTx;
+            ProviderFunctions[SceGxmTextureFormat.PVRT2BPP_ABGR] = PixelProviderPVRTC;
+            ProviderFunctions[SceGxmTextureFormat.PVRT2BPP_1BGR] = PixelProviderPVRTC;
+            ProviderFunctions[SceGxmTextureFormat.PVRT4BPP_ABGR] = PixelProviderPVRTC;
+            ProviderFunctions[SceGxmTextureFormat.PVRT4BPP_1BGR] = PixelProviderPVRTC;
+            ProviderFunctions[SceGxmTextureFormat.PVRTII2BPP_ABGR] = PixelProviderPVRTC;
+            ProviderFunctions[SceGxmTextureFormat.PVRTII2BPP_1BGR] = PixelProviderPVRTC;
+            ProviderFunctions[SceGxmTextureFormat.PVRTII4BPP_ABGR] = PixelProviderPVRTC;
+            ProviderFunctions[SceGxmTextureFormat.PVRTII4BPP_1BGR] = PixelProviderPVRTC;
+            ProviderFunctions[SceGxmTextureFormat.U8U8U8_RGB] = PixelProviderDirect;
+            ProviderFunctions[SceGxmTextureFormat.U8U8U8X8_RGB1] = PixelProviderDirect;
+            ProviderFunctions[SceGxmTextureFormat.P4_ABGR] = PixelProviderP4;
+            ProviderFunctions[SceGxmTextureFormat.P4_ARGB] = PixelProviderP4;
+            ProviderFunctions[SceGxmTextureFormat.P4_RGBA] = PixelProviderP4;
+            ProviderFunctions[SceGxmTextureFormat.P4_BGRA] = PixelProviderP4;
+            ProviderFunctions[SceGxmTextureFormat.P4_1BGR] = PixelProviderP4;
+            ProviderFunctions[SceGxmTextureFormat.P4_1RGB] = PixelProviderP4;
+            ProviderFunctions[SceGxmTextureFormat.P4_RGB1] = PixelProviderP4;
+            ProviderFunctions[SceGxmTextureFormat.P4_BGR1] = PixelProviderP4;
+            ProviderFunctions[SceGxmTextureFormat.P8_ABGR] = PixelProviderDirect;
+            ProviderFunctions[SceGxmTextureFormat.P8_ARGB] = PixelProviderDirect;
+            ProviderFunctions[SceGxmTextureFormat.P8_RGBA] = PixelProviderDirect;
+            ProviderFunctions[SceGxmTextureFormat.P8_BGRA] = PixelProviderDirect;
+            ProviderFunctions[SceGxmTextureFormat.P8_1BGR] = PixelProviderDirect;
+            ProviderFunctions[SceGxmTextureFormat.P8_1RGB] = PixelProviderDirect;
+            ProviderFunctions[SceGxmTextureFormat.P8_RGB1] = PixelProviderDirect;
+            ProviderFunctions[SceGxmTextureFormat.P8_BGR1] = PixelProviderDirect;
+        }
 
         public delegate byte[] ProviderFunctionDelegate(BinaryReader reader, SceGxtTextureInfo info);
-
-        public static readonly Dictionary<SceGxmTextureFormat, ProviderFunctionDelegate> ProviderFunctions = new Dictionary<SceGxmTextureFormat, ProviderFunctionDelegate>()
-        {
-            { SceGxmTextureFormat.U8_1RRR, new ProviderFunctionDelegate(PixelProviderU8_1RRR) },
-            { SceGxmTextureFormat.U8_R000, new ProviderFunctionDelegate(PixelProviderU8_R000) },
-            { SceGxmTextureFormat.U8_R111, new ProviderFunctionDelegate(PixelProviderU8_R111) },
-            { SceGxmTextureFormat.U8U8_RGGG, new ProviderFunctionDelegate(PixelProviderU8U8_RGGG) },
-            { SceGxmTextureFormat.U8U8_00GR, new ProviderFunctionDelegate(PixelProviderU8U8_00GR) },
-            { SceGxmTextureFormat.U1U5U5U5_ARGB, new ProviderFunctionDelegate(PixelProviderDirect) },
-            { SceGxmTextureFormat.U4U4U4U4_ARGB, new ProviderFunctionDelegate(PixelProviderU4U4U4U4_ARGB) },
-            { SceGxmTextureFormat.U5U6U5_RGB, new ProviderFunctionDelegate(PixelProviderDirect) },
-            { SceGxmTextureFormat.U8U8U8U8_ARGB, new ProviderFunctionDelegate(PixelProviderDirect) },
-            { SceGxmTextureFormat.UBC1_ABGR, new ProviderFunctionDelegate(PixelProviderDXTx) },
-            { SceGxmTextureFormat.UBC2_ABGR, new ProviderFunctionDelegate(PixelProviderDXTx) },
-            { SceGxmTextureFormat.UBC3_ABGR, new ProviderFunctionDelegate(PixelProviderDXTx) },
-            { SceGxmTextureFormat.PVRT2BPP_ABGR, new ProviderFunctionDelegate(PixelProviderPVRTC) },
-            { SceGxmTextureFormat.PVRT2BPP_1BGR, new ProviderFunctionDelegate(PixelProviderPVRTC) },
-            { SceGxmTextureFormat.PVRT4BPP_ABGR, new ProviderFunctionDelegate(PixelProviderPVRTC) },
-            { SceGxmTextureFormat.PVRT4BPP_1BGR, new ProviderFunctionDelegate(PixelProviderPVRTC) },
-            { SceGxmTextureFormat.PVRTII2BPP_ABGR, new ProviderFunctionDelegate(PixelProviderPVRTC) },
-            { SceGxmTextureFormat.PVRTII2BPP_1BGR, new ProviderFunctionDelegate(PixelProviderPVRTC) },
-            { SceGxmTextureFormat.PVRTII4BPP_ABGR, new ProviderFunctionDelegate(PixelProviderPVRTC) },
-            { SceGxmTextureFormat.PVRTII4BPP_1BGR, new ProviderFunctionDelegate(PixelProviderPVRTC) },
-            { SceGxmTextureFormat.U8U8U8_RGB, new ProviderFunctionDelegate(PixelProviderDirect) },
-            { SceGxmTextureFormat.U8U8U8X8_RGB1, new ProviderFunctionDelegate(PixelProviderDirect) },
-            { SceGxmTextureFormat.P4_ABGR, new ProviderFunctionDelegate(PixelProviderP4) },
-            { SceGxmTextureFormat.P4_ARGB, new ProviderFunctionDelegate(PixelProviderP4) },
-            { SceGxmTextureFormat.P4_RGBA, new ProviderFunctionDelegate(PixelProviderP4) },
-            { SceGxmTextureFormat.P4_BGRA, new ProviderFunctionDelegate(PixelProviderP4) },
-            { SceGxmTextureFormat.P4_1BGR, new ProviderFunctionDelegate(PixelProviderP4) },
-            { SceGxmTextureFormat.P4_1RGB, new ProviderFunctionDelegate(PixelProviderP4) },
-            { SceGxmTextureFormat.P4_RGB1, new ProviderFunctionDelegate(PixelProviderP4) },
-            { SceGxmTextureFormat.P4_BGR1, new ProviderFunctionDelegate(PixelProviderP4) },
-            { SceGxmTextureFormat.P8_ABGR, new ProviderFunctionDelegate(PixelProviderDirect) },
-            { SceGxmTextureFormat.P8_ARGB, new ProviderFunctionDelegate(PixelProviderDirect) },
-            { SceGxmTextureFormat.P8_RGBA, new ProviderFunctionDelegate(PixelProviderDirect) },
-            { SceGxmTextureFormat.P8_BGRA, new ProviderFunctionDelegate(PixelProviderDirect) },
-            { SceGxmTextureFormat.P8_1BGR, new ProviderFunctionDelegate(PixelProviderDirect) },
-            { SceGxmTextureFormat.P8_1RGB, new ProviderFunctionDelegate(PixelProviderDirect) },
-            { SceGxmTextureFormat.P8_RGB1, new ProviderFunctionDelegate(PixelProviderDirect) },
-            { SceGxmTextureFormat.P8_BGR1, new ProviderFunctionDelegate(PixelProviderDirect) },
-        };
 
         private static byte[] PixelProviderDirect(BinaryReader reader, SceGxtTextureInfo info)
         {
@@ -129,7 +145,6 @@ namespace GXTConvert.Conversion
                 pixelData[i + 0] = pixelData[i + 1] = pixelData[i + 2] = reader.ReadByte();
                 pixelData[i + 3] = 0xFF;
             }
-            ;
             return pixelData;
         }
 
@@ -141,7 +156,6 @@ namespace GXTConvert.Conversion
                 pixelData[i + 0] = pixelData[i + 1] = pixelData[i + 2] = 0x00;
                 pixelData[i + 3] = reader.ReadByte();
             }
-            ;
             return pixelData;
         }
 
@@ -153,7 +167,6 @@ namespace GXTConvert.Conversion
                 pixelData[i + 0] = pixelData[i + 1] = pixelData[i + 2] = 0xff;
                 pixelData[i + 3] = reader.ReadByte();
             }
-            ;
             return pixelData;
         }
 
@@ -165,7 +178,6 @@ namespace GXTConvert.Conversion
                 pixelData[i + 3] = reader.ReadByte();
                 pixelData[i + 0] = pixelData[i + 1] = pixelData[i + 2] = reader.ReadByte();
             }
-            ;
             return pixelData;
         }
 
@@ -178,22 +190,25 @@ namespace GXTConvert.Conversion
                 pixelData[i + 2] = reader.ReadByte();
                 pixelData[i + 0] = pixelData[i + 3] = 0x00;
             }
-            ;
             return pixelData;
         }
 
         private static byte[] PixelProviderU4U4U4U4_ARGB(BinaryReader reader, SceGxtTextureInfo info)
         {
-            byte[] pixelData = new byte[info.DataSize * 4];
-            for (int i = 0; i < pixelData.Length; i += 4)
+            int pixelCount = (int)(info.DataSize / 2);
+            byte[] pixelData = new byte[pixelCount * 4];
+
+            for (int i = 0; i < pixelCount; i++)
             {
                 ushort rgba = reader.ReadUInt16();
-                pixelData[i + 0] = (byte)(((rgba >> 4) << 4) & 0xFF);
-                pixelData[i + 1] = (byte)(((rgba >> 8) << 4) & 0xFF);
-                pixelData[i + 2] = (byte)(((rgba >> 12) << 4) & 0xFF);
-                pixelData[i + 3] = (byte)((rgba << 4) & 0xFF);
+                int destOffset = i * 4;
+
+                pixelData[destOffset + 3] = (byte)(((rgba >> 12) & 0xF) * 17);
+                pixelData[destOffset + 0] = (byte)(((rgba >> 8) & 0xF) * 17);
+                pixelData[destOffset + 1] = (byte)(((rgba >> 4) & 0xF) * 17);
+                pixelData[destOffset + 2] = (byte)((rgba & 0xF) * 17);
             }
-            ;
+
             return pixelData;
         }
     }
