@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Text;
 using System.IO;
 using System.Drawing;
@@ -116,7 +116,20 @@ namespace GXTConvert.FileFormat
 
         private Color[] FetchPalette(SceGxmTextureFormat textureFormat, int paletteIndex)
         {
-            if (paletteIndex == -1 || (paletteIndex >= P4Palettes.Length && paletteIndex >= P8Palettes.Length)) return null;
+            bool isP4Format = textureFormat.ToString().StartsWith("P4_");
+            bool isP8Format = textureFormat.ToString().StartsWith("P8_");
+
+            if (!isP4Format && !isP8Format)
+            {
+                return null;
+            }
+
+            if (paletteIndex == -1 ||
+                (isP4Format && paletteIndex >= P4Palettes.Length) ||
+                (isP8Format && paletteIndex >= P8Palettes.Length))
+            {
+                return null;
+            }
 
             Color[] palette;
             switch (textureFormat)
