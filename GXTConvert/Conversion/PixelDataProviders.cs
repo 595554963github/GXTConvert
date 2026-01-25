@@ -1,8 +1,8 @@
-using System.Collections.Generic;
-using System.IO;
-using System.Drawing.Imaging;
-
 using GXTConvert.FileFormat;
+using System;
+using System.Collections.Generic;
+using System.Drawing.Imaging;
+using System.IO;
 
 namespace GXTConvert.Conversion
 {
@@ -139,63 +139,85 @@ namespace GXTConvert.Conversion
 
         private static byte[] PixelProviderU8_1RRR(BinaryReader reader, SceGxtTextureInfo info)
         {
-            byte[] pixelData = new byte[info.DataSize * 4];
-            for (int i = 0; i < pixelData.Length; i += 4)
+            int pixelCount = (int)info.DataSize;
+            byte[] pixelData = new byte[pixelCount * 4];
+
+            for (int i = 0; i < pixelCount; i++)
             {
-                pixelData[i + 0] = pixelData[i + 1] = pixelData[i + 2] = reader.ReadByte();
-                pixelData[i + 3] = 0xFF;
+                int destOffset = i * 4;
+                byte value = reader.ReadByte();
+                pixelData[destOffset + 0] = pixelData[destOffset + 1] = pixelData[destOffset + 2] = value;
+                pixelData[destOffset + 3] = 0xFF;
             }
             return pixelData;
         }
 
         private static byte[] PixelProviderU8_R000(BinaryReader reader, SceGxtTextureInfo info)
         {
-            byte[] pixelData = new byte[info.DataSize * 4];
-            for (int i = 0; i < pixelData.Length; i += 4)
+            int pixelCount = (int)info.DataSize;
+            byte[] pixelData = new byte[pixelCount * 4];
+
+            for (int i = 0; i < pixelCount; i++)
             {
-                pixelData[i + 0] = pixelData[i + 1] = pixelData[i + 2] = 0x00;
-                pixelData[i + 3] = reader.ReadByte();
+                int destOffset = i * 4;
+                pixelData[destOffset + 0] = pixelData[destOffset + 1] = pixelData[destOffset + 2] = 0x00;
+                pixelData[destOffset + 3] = reader.ReadByte();
             }
             return pixelData;
         }
 
         private static byte[] PixelProviderU8_R111(BinaryReader reader, SceGxtTextureInfo info)
         {
-            byte[] pixelData = new byte[info.DataSize * 4];
-            for (int i = 0; i < pixelData.Length; i += 4)
+            int pixelCount = (int)info.DataSize;
+            byte[] pixelData = new byte[pixelCount * 4];
+
+            for (int i = 0; i < pixelCount; i++)
             {
-                pixelData[i + 0] = pixelData[i + 1] = pixelData[i + 2] = 0xff;
-                pixelData[i + 3] = reader.ReadByte();
+                int destOffset = i * 4;
+                pixelData[destOffset + 0] = pixelData[destOffset + 1] = pixelData[destOffset + 2] = 0xFF;
+                pixelData[destOffset + 3] = reader.ReadByte();
             }
             return pixelData;
         }
 
         private static byte[] PixelProviderU8U8_RGGG(BinaryReader reader, SceGxtTextureInfo info)
         {
-            byte[] pixelData = new byte[info.DataSize * 4];
-            for (int i = 0; i < pixelData.Length; i += 4)
+            int pixelCount = (int)info.DataSize / 2;
+            byte[] pixelData = new byte[pixelCount * 4];
+
+            for (int i = 0; i < pixelCount; i++)
             {
-                pixelData[i + 3] = reader.ReadByte();
-                pixelData[i + 0] = pixelData[i + 1] = pixelData[i + 2] = reader.ReadByte();
+                int destOffset = i * 4;
+                pixelData[destOffset + 3] = reader.ReadByte(); // A
+                byte value = reader.ReadByte(); // L
+                pixelData[destOffset + 0] = pixelData[destOffset + 1] = pixelData[destOffset + 2] = value;
             }
             return pixelData;
         }
 
         private static byte[] PixelProviderU8U8_00GR(BinaryReader reader, SceGxtTextureInfo info)
         {
-            byte[] pixelData = new byte[info.DataSize * 4];
-            for (int i = 0; i < pixelData.Length; i += 4)
+            int pixelCount = (int)info.DataSize / 2;
+            byte[] pixelData = new byte[pixelCount * 4];
+
+            for (int i = 0; i < pixelCount; i++)
             {
-                pixelData[i + 1] = reader.ReadByte();
-                pixelData[i + 2] = reader.ReadByte();
-                pixelData[i + 0] = pixelData[i + 3] = 0x00;
+                int destOffset = i * 4;
+                pixelData[destOffset + 1] = reader.ReadByte(); // G
+                pixelData[destOffset + 2] = reader.ReadByte(); // R
+                pixelData[destOffset + 0] = pixelData[destOffset + 3] = 0x00;
             }
             return pixelData;
         }
 
         private static byte[] PixelProviderU4U4U4U4_ARGB(BinaryReader reader, SceGxtTextureInfo info)
         {
-            int pixelCount = (int)(info.DataSize / 2);
+            int pixelCountFromDataSize = (int)info.DataSize / 2;
+
+            int pixelCountFromDimensions = info.GetWidthRounded() * info.GetHeightRounded();
+
+            int pixelCount = Math.Min(pixelCountFromDataSize, pixelCountFromDimensions);
+
             byte[] pixelData = new byte[pixelCount * 4];
 
             for (int i = 0; i < pixelCount; i++)
@@ -203,10 +225,10 @@ namespace GXTConvert.Conversion
                 ushort rgba = reader.ReadUInt16();
                 int destOffset = i * 4;
 
-                pixelData[destOffset + 3] = (byte)(((rgba >> 12) & 0xF) * 17);
-                pixelData[destOffset + 0] = (byte)(((rgba >> 8) & 0xF) * 17);
-                pixelData[destOffset + 1] = (byte)(((rgba >> 4) & 0xF) * 17);
-                pixelData[destOffset + 2] = (byte)((rgba & 0xF) * 17);
+                pixelData[destOffset + 3] = (byte)(((rgba >> 12) & 0xF) * 17); // A
+                pixelData[destOffset + 0] = (byte)(((rgba >> 8) & 0xF) * 17);  // R
+                pixelData[destOffset + 1] = (byte)(((rgba >> 4) & 0xF) * 17);  // G
+                pixelData[destOffset + 2] = (byte)((rgba & 0xF) * 17);         // B
             }
 
             return pixelData;
